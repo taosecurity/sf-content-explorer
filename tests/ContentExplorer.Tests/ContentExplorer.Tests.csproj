@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Every plugin these tests read is made by the tests in a temp folder (made-up names, no game files). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <!-- xUnit v3 test projects are executables. -->
+    <OutputType>Exe</OutputType>
+    <!-- The tests are short, so they take no cancellation token from the runner. -->
+    <NoWarn>$(NoWarn);xUnit1051</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit.v3" Version="3.2.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <!-- Runs the real window with no screen. -->
+    <PackageReference Include="Avalonia.Headless.XUnit" Version="12.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ContentExplorer.Core\ContentExplorer.Core.csproj" />
+    <ProjectReference Include="..\..\src\ContentExplorer.App\ContentExplorer.App.csproj" />
+    <ProjectReference Include="..\..\src\ContentExplorer.Launcher\ContentExplorer.Launcher.csproj" Aliases="launcher" />
+    <ProjectReference Include="..\..\src\ContentExplorer.Coverage\ContentExplorer.Coverage.csproj" />
+    <ProjectReference Include="..\PmtToolStandIn\PmtToolStandIn.csproj" />
+    <ProjectReference Include="..\SfModCheckStandIn\SfModCheckStandIn.csproj" />
+    <ProjectReference Include="..\SpriggitStandIn\SpriggitStandIn.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>

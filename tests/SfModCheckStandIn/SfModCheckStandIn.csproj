@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The tests run this in place of the sf-mod-check program: the clean command of the code in vendor. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SfModCheck.Snapshot\SfModCheck.Snapshot.csproj" />
+  </ItemGroup>
+</Project>

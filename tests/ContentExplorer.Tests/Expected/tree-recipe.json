@@ -1,0 +1,18 @@
+{
+  "Conditions": [
+    "GetIsAliasRef(4) == 1 (run on Subject)"
+  ],
+  "ConstructableComponents": [
+    {
+      "Component": "TR_Misc [000801:TreeBase.esm]",
+      "RequiredCount": "8"
+    }
+  ],
+  "CreatedObject": "TR_Misc [000801:TreeBase.esm]",
+  "AmountProduced": "0",
+  "MenuSortOrder": "0",
+  "Tier": "0",
+  "Value": "0",
+  "IsDeleted": "False",
+  "MajorRecordFlagsRaw": "0"
+}

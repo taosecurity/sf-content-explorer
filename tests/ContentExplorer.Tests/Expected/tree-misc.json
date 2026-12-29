@@ -1,0 +1,14 @@
+{
+  "ObjectBounds": {
+    "First": "0, 0, 0",
+    "Second": "0, 0, 0"
+  },
+  "DirtinessScale": "0",
+  "Keywords": [
+    "TR_Keyword [000800:TreeBase.esm]"
+  ],
+  "Value": "40",
+  "Weight": "0",
+  "IsDeleted": "False",
+  "MajorRecordFlagsRaw": "0"
+}

@@ -1,0 +1,15 @@
+{
+  "ObjectBounds": {
+    "First": "0, 0, 0",
+    "Second": "4, 5, 6"
+  },
+  "DirtinessScale": "0",
+  "Model": {
+    "LightLayer": "9",
+    "File": "(left out by the partial form in TreeMod.esm; TreeBase.esm\u0027s copy has it)"
+  },
+  "Value": "0",
+  "Weight": "0",
+  "IsDeleted": "False",
+  "MajorRecordFlagsRaw": "0"
+}

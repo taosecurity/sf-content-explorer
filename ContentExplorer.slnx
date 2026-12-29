@@ -1,0 +1,11 @@
+<Solution>
+  <Project Path="src/ContentExplorer.App/ContentExplorer.App.csproj" />
+  <Project Path="src/ContentExplorer.Core/ContentExplorer.Core.csproj" />
+  <Project Path="src/ContentExplorer.Coverage/ContentExplorer.Coverage.csproj" />
+  <Project Path="src/ContentExplorer.Launcher/ContentExplorer.Launcher.csproj" />
+  <Project Path="src/SfModCheck.Snapshot/SfModCheck.Snapshot.csproj" />
+  <Project Path="tests/ContentExplorer.Tests/ContentExplorer.Tests.csproj" />
+  <Project Path="tests/PmtToolStandIn/PmtToolStandIn.csproj" />
+  <Project Path="tests/SfModCheckStandIn/SfModCheckStandIn.csproj" />
+  <Project Path="tests/SpriggitStandIn/SpriggitStandIn.csproj" />
+</Solution>

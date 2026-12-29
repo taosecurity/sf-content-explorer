@@ -1,0 +1,27 @@
+sfmodcheck
+Copyright (C) 2026 Richard Bejtlich
+
+sfmodcheck is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+License version 3, as published by the Free Software Foundation (see LICENSE). It comes with no warranty.
+
+Third-party material
+--------------------
+
+data/engine-forms.txt and data/field-priorities.txt, and some names, type lists and record layouts in src
+    From xEdit (https://github.com/TES5Edit/TES5Edit), by ElminsterAU and the xEdit team, under the Mozilla Public
+    License 2.0 (https://mozilla.org/MPL/2.0/). Both data files stay under that license with their headers kept, and
+    each file is its own source form. The first lists the records that Starfield's engine creates at run time. Only its
+    format was changed, and one record, PlayerRef 000014, was added. The second gives a conflict priority for each field
+    of each record type. It was made from the definitions at commit b0e67b16, release 4.1.5r, and is keyed by the field
+    names of Mutagen (commit 3a19f92b, GPL-3.0). The script that makes it is data/gen/gen_field_priorities.py at
+    https://github.com/taosecurity/sf-mod-check. src holds none of that project's code.
+
+Libraries (not included in the source; downloaded from nuget.org at build time)
+    Mutagen.Bethesda.Starfield and its Mutagen dependencies, by Noggog and the Mutagen contributors, GPL-3.0
+        (https://github.com/Mutagen-Modding/Mutagen).
+    Taosecurity.Starfield.BuildKit, by Richard Bejtlich, GPL-3.0 (https://github.com/taosecurity/BuildKit).
+    Other packages each carry their own licence, listed on nuget.org. The stand-alone exe also contains the .NET
+    runtime (MIT licence, https://github.com/dotnet/runtime).
+
+sfmodcheck holds no Bethesda game files or game code. It reads the official masters from your own game installation
+when it runs.

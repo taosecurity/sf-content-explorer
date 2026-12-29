@@ -1,0 +1,450 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:core="using:ContentExplorer.Core"
+        xmlns:app="using:ContentExplorer.App"
+        x:Class="ContentExplorer.App.MainWindow"
+        Width="1200" Height="800" MinWidth="500" MinHeight="300">
+  <Window.Styles>
+    <Style Selector="TextBlock.opens">
+      <Setter Property="TextDecorations" Value="Underline" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <!-- a line of controls that is too narrow for one line gets a second (MainWindow.Look.cs says from which width) -->
+    <Style Selector="Grid > WrapPanel.second">
+      <Setter Property="Grid.Column" Value="1" />
+      <Setter Property="Margin" Value="8,0,0,0" />
+    </Style>
+    <Style Selector="Grid.narrow > WrapPanel.second">
+      <Setter Property="Grid.Row" Value="1" />
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.ColumnSpan" Value="2" />
+      <Setter Property="Margin" Value="0,3,0,0" />
+    </Style>
+    <Style Selector="Grid.narrow > TextBox.first">
+      <Setter Property="Grid.ColumnSpan" Value="2" />
+    </Style>
+    <!-- Records and Mod files: like the tabs on the right -->
+    <Style Selector="RadioButton.pick">
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Foreground" Value="{DynamicResource Quiet}" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="Line" Background="Transparent" BorderThickness="0,0,0,2" BorderBrush="Transparent" Padding="2,2,2,1">
+            <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" RecognizesAccessKey="True" Foreground="{TemplateBinding Foreground}" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="RadioButton.pick:checked">
+      <Setter Property="Foreground" Value="{DynamicResource Plain}" />
+    </Style>
+    <Style Selector="RadioButton.pick:checked /template/ Border#Line">
+      <Setter Property="BorderBrush" Value="{DynamicResource Bright}" />
+    </Style>
+    <Style Selector="RadioButton.pick:pointerover">
+      <Setter Property="Foreground" Value="{DynamicResource Plain}" />
+    </Style>
+    <Style Selector="TabItem">
+      <Setter Property="Padding" Value="8,0" />
+    </Style>
+    <!-- the tabs, with the controls in Tag at the end of their line -->
+    <Style Selector="TabControl#RightTabs">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <DockPanel>
+            <Border DockPanel.Dock="Top" Background="{DynamicResource Strip}">
+              <Grid Name="TabLine" RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*">
+                <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                <ContentPresenter Name="TabTools" Grid.Column="1" Content="{TemplateBinding Tag}" HorizontalAlignment="Right" />
+              </Grid>
+            </Border>
+            <ContentPresenter Name="PART_SelectedContentHost" Content="{TemplateBinding SelectedContent}" ContentTemplate="{TemplateBinding SelectedContentTemplate}" />
+          </DockPanel>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="TabControl#RightTabs.narrow /template/ ItemsPresenter#PART_ItemsPresenter">
+      <Setter Property="Grid.ColumnSpan" Value="2" />
+    </Style>
+    <Style Selector="TabControl#RightTabs.narrow /template/ ContentPresenter#TabTools">
+      <Setter Property="Grid.Row" Value="1" />
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.ColumnSpan" Value="2" />
+    </Style>
+  </Window.Styles>
+
+  <DockPanel>
+    <DockPanel DockPanel.Dock="Top" Background="{DynamicResource Side}">
+      <ToggleButton x:Name="WhyButton" DockPanel.Dock="Right" Content="Why?" Margin="0,2,8,2" ToolTip.Tip="Show or hide the Why? column (F8)" />
+      <ToggleButton x:Name="TasksButton" DockPanel.Dock="Right" Content="Tasks" Margin="0,2,6,2" ToolTip.Tip="Show or hide the Common Tasks column (F7)" />
+      <Menu Padding="4,0">
+        <MenuItem x:Name="FileMenu" Header="_File">
+          <MenuItem x:Name="OpenDefault" Header="Open _my load order (the game's Plugins.txt)" />
+          <MenuItem x:Name="OpenPlugins" Header="Open _plugin files, with their masters..." />
+          <MenuItem x:Name="OpenPluginsTxt" Header="Open a Plugins._txt file..." />
+          <MenuItem x:Name="OpenMo2" Header="Open a Mod _Organizer 2 folder (or one of its profile folders)..." />
+          <MenuItem x:Name="OpenSpriggit" Header="Open a _Spriggit folder (a plugin as text files)..." />
+          <Separator />
+          <MenuItem x:Name="OpenDownload" Header="Open a mod _download (.zip, .7z, or .rar)..." />
+          <MenuItem x:Name="OpenModFolder" Header="Open a mod's _folder..." />
+          <MenuItem x:Name="OpenGameFiles" Header="Open the _game's own files, for the open load order" />
+          <Separator />
+          <MenuItem x:Name="Exit" Header="E_xit" InputGesture="Ctrl+Q" />
+        </MenuItem>
+        <MenuItem x:Name="ExportMenu" Header="_Export" IsEnabled="False">
+          <MenuItem x:Name="ExportSelected" Header="_Selected records..." />
+          <MenuItem x:Name="ExportAll" Header="_All listed records..." />
+          <MenuItem x:Name="ExportSpriggit" Header="The selected _plugin as a Spriggit folder..." />
+        </MenuItem>
+        <MenuItem x:Name="ToolsMenu" Header="_Tools">
+          <MenuItem x:Name="PreviewClean" Header="Clean _preview of the selected plugin" IsEnabled="False" />
+          <MenuItem x:Name="CleanPlugin" Header="_Clean the selected plugin (writes a cleaned copy)..." IsEnabled="False" />
+          <Separator />
+          <MenuItem x:Name="AddTool" Header="_Add a tool..." />
+        </MenuItem>
+        <MenuItem x:Name="ViewMenu" Header="_View">
+          <MenuItem Header="_Show">
+            <MenuItem x:Name="ShowTasks" Header="_Common Tasks" ToggleType="CheckBox" InputGesture="F7" />
+            <MenuItem x:Name="ShowWhy" Header="_Why?" ToggleType="CheckBox" InputGesture="F8" />
+          </MenuItem>
+          <MenuItem x:Name="DarkTheme" Header="_Dark theme" ToggleType="CheckBox" />
+          <MenuItem x:Name="FontsAndSpacing" Header="_Fonts and spacing..." />
+        </MenuItem>
+        <MenuItem x:Name="SettingsMenu" Header="_Settings">
+          <MenuItem x:Name="OutsidePrograms" Header="_Outside programs..." />
+        </MenuItem>
+        <MenuItem x:Name="HelpMenu" Header="_Help">
+          <MenuItem x:Name="OpenHelp" Header="_Help" InputGesture="F1" />
+          <MenuItem x:Name="OpenReadMe" Header="_Read Me" />
+          <MenuItem x:Name="OpenLogFile" Header="Open the _log file" />
+          <MenuItem x:Name="OpenSettingsFolder" Header="Open the _settings folder" />
+          <Separator />
+          <MenuItem x:Name="OpenCredits" Header="_Credits" />
+          <MenuItem x:Name="OpenAbout" Header="_About SF Content Explorer" />
+        </MenuItem>
+      </Menu>
+    </DockPanel>
+
+    <!-- the bar has a width of its own (its theme asks for 200 at least), so a long text can't push it over the button -->
+    <Grid x:Name="Busy" DockPanel.Dock="Top" ColumnDefinitions="*,200,Auto" IsVisible="False" Margin="8,4">
+      <TextBlock x:Name="BusyText" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,8,0" />
+      <ProgressBar x:Name="BusyBar" Grid.Column="1" Maximum="1" VerticalAlignment="Center" />
+      <Button x:Name="CancelButton" Grid.Column="2" Content="Cancel" Margin="8,0,0,0" />
+    </Grid>
+
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource Side}" BorderBrush="{DynamicResource Lines}" BorderThickness="0,1,0,0" Padding="10,2">
+      <DockPanel>
+        <Panel x:Name="LegendPlace" DockPanel.Dock="Right" Margin="16,0,0,0" IsVisible="False" />
+        <TextBlock x:Name="Status" DockPanel.Dock="Left" Classes="quiet" TextTrimming="CharacterEllipsis" Text="Nothing is open. Use the File menu." />
+        <DockPanel x:Name="ProblemBar" Margin="20,0,0,0" IsVisible="False" HorizontalAlignment="Left">
+          <app:Mark DockPanel.Dock="Left" />
+          <Button x:Name="ShowProblems" DockPanel.Dock="Right" Classes="problem" Content="Show" Padding="10,0" Margin="8,0,0,0" />
+          <TextBlock x:Name="ProblemLine" Classes="quiet" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+      </DockPanel>
+    </Border>
+
+    <StackPanel x:Name="ExportPanel" DockPanel.Dock="Bottom" IsVisible="False" Margin="8,4" Spacing="4">
+      <DockPanel>
+        <Button x:Name="ExportStop" DockPanel.Dock="Right" Content="Cancel" Margin="8,0,0,0" />
+        <Button x:Name="ExportClose" DockPanel.Dock="Right" Content="Close" Margin="8,0,0,0" />
+        <TextBlock x:Name="ExportStatus" TextWrapping="Wrap" VerticalAlignment="Center" />
+      </DockPanel>
+      <ProgressBar x:Name="ExportBar" Maximum="1" />
+      <ListBox x:Name="ExportProblems" Classes="dense" MaxHeight="120" />
+    </StackPanel>
+
+    <!-- what the app has to say, and the list of problems that Show opens -->
+    <StackPanel x:Name="Messages" DockPanel.Dock="Bottom" IsVisible="False" Margin="8,4" Spacing="4">
+      <DockPanel>
+        <Button x:Name="CloseMessage" DockPanel.Dock="Right" Content="Close" VerticalAlignment="Top" Margin="8,0,0,0" />
+        <app:Mark x:Name="MessageMark" DockPanel.Dock="Left" />
+        <TextBlock x:Name="MessageText" TextWrapping="Wrap" FontWeight="SemiBold" />
+      </DockPanel>
+      <ListBox x:Name="ProblemList" Classes="dense" MaxHeight="220" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" TextWrapping="Wrap" /></DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </StackPanel>
+
+    <!-- each side column has its drag edge over its inner side; MainWindow.Stubs.cs sets the widths -->
+    <Grid x:Name="Sides" ColumnDefinitions="0,*,0">
+    <app:SideColumn x:Name="TasksColumn" Heading="Common Tasks" BorderThickness="0,0,1,0" IsVisible="False" />
+    <app:SideColumn x:Name="WhyColumn" Grid.Column="2" Heading="Why?" BorderThickness="1,0,0,0" IsVisible="False" />
+    <GridSplitter x:Name="TasksEdge" Classes="over" HorizontalAlignment="Right" ResizeDirection="Columns" ResizeBehavior="CurrentAndNext" IsVisible="False" />
+    <GridSplitter x:Name="WhyEdge" Grid.Column="2" Classes="over" HorizontalAlignment="Left" ResizeDirection="Columns" ResizeBehavior="PreviousAndCurrent" IsVisible="False" />
+
+    <Grid x:Name="Panes" Grid.Column="1">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition MinWidth="150" />
+        <ColumnDefinition Width="3" />
+        <ColumnDefinition MinWidth="150" />
+      </Grid.ColumnDefinitions>
+      <DockPanel x:Name="LeftSide">
+      <Border x:Name="OpenHeading" DockPanel.Dock="Top" Classes="bar">
+        <DockPanel VerticalAlignment="Center">
+          <StackPanel x:Name="LeftSwitch" DockPanel.Dock="Right" Orientation="Horizontal" Spacing="12" Margin="12,0,0,0" IsVisible="False">
+            <RadioButton x:Name="ShowRecordsPane" Classes="pick" Content="_Records" GroupName="LeftPane" IsChecked="True" />
+            <RadioButton x:Name="ShowFilesPane" Classes="pick" Content="Mod f_iles" GroupName="LeftPane" />
+          </StackPanel>
+          <TextBlock x:Name="OpenName" DockPanel.Dock="Left" Classes="head" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="Nothing is open" />
+          <TextBlock x:Name="OpenCount" Classes="quiet" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="12,0,0,0" />
+        </DockPanel>
+      </Border>
+      <Border x:Name="ModBar" DockPanel.Dock="Top" Classes="bar" IsVisible="False">
+      <WrapPanel ItemSpacing="8" LineSpacing="4">
+        <Button x:Name="WinnersButton" Content="Show _winners in">
+          <Button.Flyout>
+            <MenuFlyout>
+              <MenuItem x:Name="WinnersDefault" Header="_My load order (the game's Plugins.txt)" />
+              <MenuItem x:Name="WinnersPluginsTxt" Header="A Plugins._txt file..." />
+              <MenuItem x:Name="WinnersMo2" Header="A Mod _Organizer 2 folder (or one of its profile folders)..." />
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+        <Button x:Name="ExportFilesButton" Content="E_xport selected files..." />
+      </WrapPanel>
+      </Border>
+      <Grid>
+      <ListBox x:Name="ModFiles" Classes="dense" SelectionMode="Multiple" IsVisible="False" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+        <ListBox.DataTemplates>
+          <DataTemplate DataType="core:ModHeading">
+            <TextBlock Text="{Binding Text}" ToolTip.Tip="{Binding Label}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+          </DataTemplate>
+          <DataTemplate DataType="core:ModLine">
+            <Grid ColumnDefinitions="*,Auto,Auto" ToolTip.Tip="{Binding Tip}" Background="Transparent">
+              <TextBlock Text="{Binding Text}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+              <TextBlock Grid.Column="1" Classes="quiet" Text="{Binding Detail}" TextTrimming="CharacterEllipsis"
+                         MaxWidth="{Binding $parent[ListBox].Bounds.Width, Converter={x:Static app:MainWindow.DetailWidth}}" />
+              <TextBlock Grid.Column="2" Text="{Binding Win}" FontWeight="SemiBold" Margin="8,0,0,0" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.DataTemplates>
+      </ListBox>
+      <Grid x:Name="LeftPane">
+        <Grid.RowDefinitions>
+          <RowDefinition MinHeight="40" />
+          <RowDefinition Height="3" />
+          <RowDefinition MinHeight="150" />
+        </Grid.RowDefinitions>
+        <ListBox x:Name="PluginList" Classes="dense" SelectionMode="Multiple" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListBox.ItemTemplate>
+            <DataTemplate DataType="app:PluginLine">
+              <DockPanel ToolTip.Tip="{Binding Name}" Background="Transparent">
+                <TextBlock DockPanel.Dock="Right" Classes="quiet" Text="{Binding Count}" Margin="8,0,0,0" />
+                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <GridSplitter Grid.Row="1" ResizeDirection="Rows" />
+        <Grid Grid.Row="2" RowDefinitions="Auto,Auto,*">
+          <Border Classes="bar">
+          <StackPanel Spacing="3">
+            <Grid x:Name="FilterLine" RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto">
+              <TextBox x:Name="FilterBox" Classes="first" PlaceholderText="Filter: a word, Bej*, type:QUST">
+                <TextBox.InnerRightContent>
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock x:Name="FilterCount" Classes="quiet" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <Button x:Name="FilterClear" Classes="flat" Content="✕" Padding="6,0" AutomationProperties.Name="Clear the filter box" ToolTip.Tip="Clear the filter (Esc)" IsVisible="False" />
+                  </StackPanel>
+                </TextBox.InnerRightContent>
+              </TextBox>
+              <WrapPanel Classes="second" ItemSpacing="10" LineSpacing="3">
+                <ComboBox x:Name="KindBox" SelectedIndex="0">
+                  <ComboBoxItem Content="All records" />
+                  <ComboBoxItem Content="New only" />
+                  <ComboBoxItem Content="Overrides only" />
+                </ComboBox>
+                <CheckBox x:Name="SelectedOnly" Content="Selected plugins only" />
+                <CheckBox x:Name="CleanOnly" Content="Only what cleaning marks" IsVisible="False" />
+                <DropDownButton x:Name="SavedButton" Content="Saved" Padding="8,1" MinHeight="22">
+                  <DropDownButton.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedRight">
+                      <StackPanel Spacing="8" Width="360">
+                        <TextBlock x:Name="NoSaved" Classes="quiet" Text="No filter is saved yet." />
+                        <ListBox x:Name="SavedBox" Classes="dense" MaxHeight="300" ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
+                        <TextBlock x:Name="SavedStatus" TextWrapping="Wrap" IsVisible="False" />
+                        <WrapPanel ItemSpacing="8" LineSpacing="4">
+                          <Button x:Name="SaveFilter" Content="Save the current filter" />
+                          <Button x:Name="RemoveFilter" Content="Remove the selected one" />
+                        </WrapPanel>
+                      </StackPanel>
+                    </Flyout>
+                  </DropDownButton.Flyout>
+                </DropDownButton>
+              </WrapPanel>
+            </Grid>
+            <TextBlock x:Name="FilterStatus" TextWrapping="Wrap" IsVisible="False" />
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" Margin="8,0,0,0">
+                <Button x:Name="SearchButton" Content="Search" />
+                <Button x:Name="SearchStop" Content="Stop" IsVisible="False" />
+                <Button x:Name="SearchClose" Content="Close results" IsVisible="False" />
+              </StackPanel>
+              <TextBox x:Name="SearchBox" PlaceholderText="Search inside the fields of every record: a word, number, or EditorID">
+                <TextBox.InnerRightContent>
+                  <Button x:Name="SearchClear" Classes="flat" Content="✕" Padding="6,0" AutomationProperties.Name="Clear the search box" ToolTip.Tip="Clear these words (Esc). The results stay." IsVisible="False" />
+                </TextBox.InnerRightContent>
+              </TextBox>
+            </DockPanel>
+            <ProgressBar x:Name="SearchBar" Maximum="1" IsVisible="False" />
+            <TextBlock x:Name="SearchStatus" Classes="quiet" TextWrapping="Wrap" IsVisible="False" />
+            <ListBox x:Name="NotSearched" Classes="dense" MaxHeight="80" IsVisible="False" />
+          </StackPanel>
+          </Border>
+          <Border Grid.Row="1" Classes="titles"><app:ColumnHeading x:Name="ListHeading" /></Border>
+          <ListBox x:Name="Records" Grid.Row="2" Classes="dense" SelectionMode="Multiple" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.DataTemplates>
+              <DataTemplate DataType="core:TypeHeader">
+                <TextBlock Text="{Binding Text}" FontWeight="SemiBold" />
+              </DataTemplate>
+              <DataTemplate DataType="core:RecordLine">
+                <app:ColumnGrid>
+                  <TextBlock Classes="quiet" Text="{Binding FormId}" ToolTip.Tip="{Binding FormId}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                  <TextBlock Grid.Column="1" Text="{Binding EditorId}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                  <DockPanel Grid.Column="2">
+                    <TextBlock Text="{Binding Mark.Word}" ToolTip.Tip="{Binding Mark.Text}" IsVisible="{Binding Mark, Converter={x:Static ObjectConverters.IsNotNull}}"
+                               FontWeight="SemiBold" Margin="0,0,8,0" />
+                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                  </DockPanel>
+                </app:ColumnGrid>
+              </DataTemplate>
+            </ListBox.DataTemplates>
+          </ListBox>
+          <ListBox x:Name="SearchResults" Grid.Row="2" Classes="dense" IsVisible="False" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="core:SearchHit">
+                <app:ColumnGrid ToolTip.Tip="{Binding Found}">
+                  <TextBlock Classes="quiet" Text="{Binding FormId}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                  <TextBlock Grid.Column="1" Text="{Binding EditorId}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                  <TextBlock Grid.Column="2" Text="{Binding Found}" TextTrimming="CharacterEllipsis" />
+                </app:ColumnGrid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+      </Grid>
+      </Grid>
+      </DockPanel>
+      <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
+      <DockPanel x:Name="RightSide" Grid.Column="2">
+        <Border DockPanel.Dock="Top" Classes="bar" Padding="0,2,8,2">
+          <DockPanel VerticalAlignment="Center">
+            <Button x:Name="BackButton" DockPanel.Dock="Left" Classes="flat" Content="◀" AutomationProperties.Name="Back" ToolTip.Tip="Back (Alt+Left)" IsEnabled="False" />
+            <Button x:Name="ForwardButton" DockPanel.Dock="Left" Classes="flat" Content="▶" AutomationProperties.Name="Forward" ToolTip.Tip="Forward (Alt+Right)" IsEnabled="False" />
+            <DockPanel x:Name="RecordLine" Background="Transparent" VerticalAlignment="Center" Margin="4,0,0,0">
+              <TextBlock x:Name="RecordTitle" DockPanel.Dock="Left" Classes="head" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
+              <TextBlock x:Name="RecordName" DockPanel.Dock="Left" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
+              <TextBlock x:Name="RecordId" DockPanel.Dock="Left" Classes="quiet" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
+              <TextBlock x:Name="RecordSources" Classes="quiet" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+          </DockPanel>
+        </Border>
+        <TabControl x:Name="RightTabs">
+          <TabControl.Tag>
+            <DockPanel x:Name="RecordTools" Margin="8,2" VerticalAlignment="Center">
+              <CheckBox x:Name="OnlyDifferences" DockPanel.Dock="Left" Margin="0,0,12,0" IsVisible="False" />
+              <TextBox x:Name="FindBox" Width="{x:Static app:MainWindow.FindWidth}" PlaceholderText="Find a field or value" AutomationProperties.Name="Find a field or value in the open record">
+                <TextBox.InnerRightContent>
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock x:Name="FindCount" Classes="quiet" VerticalAlignment="Center" Margin="8,0" Text="Ctrl+F" />
+                    <Button x:Name="FindClear" Classes="flat" Content="✕" Padding="6,0" AutomationProperties.Name="Clear the find box" ToolTip.Tip="Show everything again (Esc)" IsVisible="False" />
+                  </StackPanel>
+                </TextBox.InnerRightContent>
+              </TextBox>
+            </DockPanel>
+          </TabControl.Tag>
+          <TabItem x:Name="RecordTab" Header="Record">
+            <DockPanel>
+              <app:NoteLine x:Name="RecordStatus" DockPanel.Dock="Top" Margin="8,2" Text="Pick a record to see its fields." />
+              <app:RecordGrid x:Name="Fields" />
+            </DockPanel>
+          </TabItem>
+          <TabItem x:Name="RawTab" Header="Raw">
+            <app:RawPane x:Name="RawView" />
+          </TabItem>
+          <TabItem x:Name="FileTab" Header="File">
+            <DockPanel>
+              <TextBlock x:Name="FileTitle" DockPanel.Dock="Top" Margin="8,2" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock x:Name="FileStatus" DockPanel.Dock="Top" Margin="8,2" TextWrapping="Wrap" />
+              <Button x:Name="ShowPluginRecords" DockPanel.Dock="Top" Content="Show this plugin's records" Margin="8,2" IsVisible="False" />
+              <DockPanel x:Name="TriageBusy" DockPanel.Dock="Top" Margin="8,2" IsVisible="False">
+                <Button x:Name="TriageStop" DockPanel.Dock="Right" Content="Cancel" Margin="8,0,0,0" />
+                <ProgressBar x:Name="TriageBar" Maximum="1" VerticalAlignment="Center" />
+              </DockPanel>
+              <Button x:Name="TriageStart" DockPanel.Dock="Top" Content="Run tria_ge on this mod" Margin="8,2" IsVisible="False" />
+              <DockPanel x:Name="TriageNotes" DockPanel.Dock="Top" Margin="8,2" IsVisible="False">
+                <app:Mark DockPanel.Dock="Left" />
+                <TextBlock x:Name="TriageIncomplete" FontWeight="SemiBold" TextWrapping="Wrap" />
+              </DockPanel>
+              <TextBlock x:Name="WinnerLine" DockPanel.Dock="Top" Margin="8,2" TextWrapping="Wrap" IsVisible="False" />
+              <!-- triage's facts over the records that use the file; ShareFileTab gives one the whole space when the other is empty -->
+              <Grid x:Name="FileParts" RowDefinitions="0,0,Auto">
+                <ListBox x:Name="FileFacts" Classes="dense" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate>
+                      <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <GridSplitter x:Name="FileSplit" Grid.Row="1" ResizeDirection="Rows" IsVisible="False" />
+                <DockPanel Grid.Row="2">
+                  <TextBlock x:Name="NamedByLine" DockPanel.Dock="Top" Margin="8,2" TextWrapping="Wrap" IsVisible="False" />
+                  <ListBox x:Name="NamingRecords" Classes="dense" IsVisible="False" />
+                </DockPanel>
+              </Grid>
+            </DockPanel>
+          </TabItem>
+          <TabItem x:Name="LinksTab" Header="Names files">
+            <DockPanel>
+              <TextBlock x:Name="NamedStatus" DockPanel.Dock="Top" Margin="8,2" TextWrapping="Wrap" />
+              <TextBlock x:Name="NamedWhy" DockPanel.Dock="Top" Margin="8,2" FontWeight="SemiBold" TextWrapping="Wrap" IsVisible="False" />
+              <ListBox x:Name="NamedFiles" Classes="dense" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate>
+                  <DataTemplate DataType="core:NamedFileLine">
+                    <StackPanel Background="Transparent">
+                      <TextBlock Classes.opens="{Binding Opens}" Text="{Binding Head}" TextWrapping="Wrap" />
+                      <TextBlock Classes="quiet" Text="{Binding Where}" TextWrapping="Wrap" Margin="16,0,0,0" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </DockPanel>
+          </TabItem>
+          <TabItem x:Name="ReferencesTab" Header="Referenced by">
+            <DockPanel x:Name="ReferencePane">
+              <TextBlock x:Name="ReferenceStatus" DockPanel.Dock="Top" Margin="8,2" TextWrapping="Wrap" />
+              <DockPanel x:Name="ReferenceBusy" DockPanel.Dock="Top" Margin="8,2" IsVisible="False">
+                <Button x:Name="ReferenceStop" DockPanel.Dock="Right" Content="Cancel" Margin="8,0,0,0" />
+                <ProgressBar x:Name="ReferenceBar" Maximum="1" VerticalAlignment="Center" />
+              </DockPanel>
+              <Button x:Name="ReferenceStart" DockPanel.Dock="Top" Content="Read the links" Margin="8,2" IsVisible="False" />
+              <TextBlock x:Name="ReferenceNotes" DockPanel.Dock="Bottom" Margin="8,2" TextWrapping="Wrap" IsVisible="False" />
+              <Border DockPanel.Dock="Top" Classes="titles"><app:ColumnHeading x:Name="ReferenceHeading" /></Border>
+              <ListBox x:Name="References" Classes="dense" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.DataTemplates>
+                  <DataTemplate DataType="core:TypeHeader">
+                    <TextBlock Text="{Binding Text}" FontWeight="SemiBold" />
+                  </DataTemplate>
+                  <DataTemplate DataType="core:ReferenceLine">
+                    <app:ColumnGrid Background="Transparent" Cursor="Hand">
+                      <TextBlock Classes="quiet" Text="{Binding FormId}" ToolTip.Tip="{Binding FormId}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                      <TextBlock Grid.Column="1" Text="{Binding EditorId}" ToolTip.Tip="{Binding EditorId}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                      <TextBlock Grid.Column="2" Text="{Binding Name}" ToolTip.Tip="{Binding Name}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                      <TextBlock Grid.Column="3" Text="{Binding In}" ToolTip.Tip="{Binding In}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                      <TextBlock Grid.Column="4" Text="{Binding Winner}" ToolTip.Tip="{Binding Winner}" TextTrimming="CharacterEllipsis" />
+                    </app:ColumnGrid>
+                  </DataTemplate>
+                </ListBox.DataTemplates>
+              </ListBox>
+            </DockPanel>
+          </TabItem>
+        </TabControl>
+      </DockPanel>
+    </Grid>
+    </Grid>
+  </DockPanel>
+</Window>

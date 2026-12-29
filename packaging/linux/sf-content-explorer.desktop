@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=SF Content Explorer
+GenericName=Plugin and Mod Browser
+Comment=Browse Starfield plugins and mods (read-only)
+Exec=sf-content-explorer
+Icon=sf-content-explorer
+Terminal=false
+Categories=Utility;
+Keywords=starfield;plugin;mod;record;
+StartupWMClass=sf-content-explorer

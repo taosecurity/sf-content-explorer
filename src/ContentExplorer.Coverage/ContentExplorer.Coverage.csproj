@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Developer tool: walks whole plugins without a window and reports what can't be read or isn't decoded. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ContentExplorer.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ContentExplorer.Core\ContentExplorer.Core.csproj" />
+  </ItemGroup>
+</Project>

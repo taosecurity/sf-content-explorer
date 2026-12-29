@@ -1,0 +1,21 @@
+# .NET build output
+bin/
+obj/
+out/
+dist/
+*.user
+.vs/
+__pycache__/
+
+# Never commit game files, reports or load orders
+*.esm
+*.esp
+*.esl
+*.ba2
+*.strings
+*.dlstrings
+*.ilstrings
+*.pex
+*.psc
+Plugins.txt
+plugins.txt
